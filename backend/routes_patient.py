@@ -55,6 +55,14 @@ async def request_appointment(body: PatientRequestIn, member: dict = Depends(cur
     return receipt
 
 
+@router.get("/status/{access_token}")
+async def my_status(access_token: str, member: dict = Depends(current_member)):
+    a = await db.appointments.find_one({"access_token": access_token, "status": {"$ne": "deleted"}}, NO_ID)
+    if not a or (a.get("user_id") and a["user_id"] != member["user_id"]):
+        raise HTTPException(404, "This appointment isn't linked to the account you're signed in with.")
+    return await status_snapshot(a)
+
+
 @router.get("/appointments")
 async def my_appointments(member: dict = Depends(current_member)):
     appts = await db.appointments.find({"user_id": member["user_id"], "status": {"$ne": "deleted"}}, NO_ID) \

@@ -213,6 +213,8 @@ async def get_status(access_token: str):
     a = await db.appointments.find_one({"access_token": access_token, "status": {"$ne": "deleted"}}, NO_ID)
     if not a:
         raise HTTPException(404, "This status link is not valid. The request may have been removed by the clinic.")
+    if a.get("user_id"):
+        raise HTTPException(403, "sign_in_required")
     return await status_snapshot(a)
 
 

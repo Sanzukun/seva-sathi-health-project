@@ -1,8 +1,9 @@
 import { useCallback, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { useAuth } from "@clerk/react";
 import { CheckCircle2, Copy, PauseCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { api, errMsg, usePolling } from "@/lib/api";
+import { api, errMsg, useApi, usePolling } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { STATUS_STYLE, fmtClock, fmtDate, fmtTime } from "@/lib/format";
 import { DemoBadge, EmergencyBanner } from "@/components/cq/PublicLayout";
@@ -52,19 +53,26 @@ export default function StatusPage() {
   const [s, setS] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [needSignIn, setNeedSignIn] = useState(false);
+  const { isLoaded, isSignedIn } = useAuth();
+  const call = useApi();
+  const nav = useNavigate();
 
   const load = useCallback(async () => {
+    if (!isLoaded) return;
     setBusy(true);
     try {
-      const { data } = await api.get(`/public/status/${token}`);
+      const data = isSignedIn ? await call("get", `/patient/status/${token}`) : (await api.get(`/public/status/${token}`)).data;
       setS(data);
       setError(null);
+      setNeedSignIn(false);
     } catch (e) {
-      setError(errMsg(e));
+      if (e?.response?.status === 403 && !isSignedIn) setNeedSignIn(true);
+      else setError(errMsg(e));
     } finally {
       setBusy(false);
     }
-  }, [token]);
+  }, [token, isLoaded, isSignedIn, call]);
   usePolling(load, 15000);
 
   const copy = async () => {
@@ -76,6 +84,16 @@ export default function StatusPage() {
     }
   };
 
+  if (needSignIn) {
+    return (
+      <section className="space-y-3 rounded-3xl border-2 border-cq-ink bg-white p-5" data-testid="status-signin-gate">
+        <h1 className="text-xl font-bold">{t("statusPrivate")}</h1>
+        <p className="text-sm text-cq-muted">{t("statusPrivateNote")}</p>
+        <button data-testid="status-signin-button" onClick={() => nav(`/sign-in?redirect_url=${encodeURIComponent(`/s/${token}`)}`)}
+          className="inline-flex h-14 w-full items-center justify-center rounded-2xl bg-cq-accent text-lg font-bold text-white hover:bg-cq-deep">{t("signInGoogle")}</button>
+      </section>
+    );
+  }
   if (error && !s) return <p data-testid="status-error" className="rounded-2xl bg-red-50 p-4 text-red-800">{error}</p>;
   if (!s) return <p className="text-cq-muted">{t("loading")}</p>;
 
