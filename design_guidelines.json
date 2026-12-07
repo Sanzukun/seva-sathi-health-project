@@ -1,0 +1,201 @@
+{
+  "name": "CareQueue",
+  "description": "Outpatient clinic discovery, appointment booking, and real-time waiting queue tracker for Asansol, Kulti, and Barakar (West Bengal); mobile-first web app for patients and staff.",
+  "build_now": "Choose the smallest useful set of features from the user's scope that delivers the fastest aha moment through a complete core workflow, honoring explicit user priorities.",
+  "tokens": {
+    "colors": {
+      "primary": "#0e7490",
+      "on-primary": "#ffffff",
+      "primary-container": "#ecfeff",
+      "on-primary-container": "#155e75",
+      "background": "#f8fafc",
+      "surface": "#ffffff",
+      "surface-container": "#f1f5f9",
+      "on-surface": "#0f172a",
+      "on-surface-variant": "#475569",
+      "outline": "#94a3b8",
+      "outline-variant": "#e2e8f0",
+      "error": "#b91c1c",
+      "on-error": "#ffffff",
+      "error-container": "#fef2f2",
+      "on-error-container": "#991b1b",
+      "success-container": "#ecfdf5",
+      "on-success-container": "#065f46",
+      "warning-container": "#fffbeb",
+      "on-warning-container": "#92400e",
+      "info-container": "#eff6ff",
+      "on-info-container": "#1e40af",
+      "chart-1": "#0e7490",
+      "chart-2": "#ea580c",
+      "chart-3": "#059669",
+      "chart-4": "#7c3aed"
+    },
+    "typography": {
+      "headline-lg": {
+        "fontFamily": "Plus Jakarta Sans, Noto Sans Bengali, Noto Sans Devanagari, sans-serif",
+        "fontSize": "24px",
+        "fontWeight": 600,
+        "lineHeight": 1.25
+      },
+      "headline-md": {
+        "fontFamily": "Plus Jakarta Sans, Noto Sans Bengali, Noto Sans Devanagari, sans-serif",
+        "fontSize": "18px",
+        "fontWeight": 600,
+        "lineHeight": 1.35
+      },
+      "body-md": {
+        "fontFamily": "Plus Jakarta Sans, Noto Sans Bengali, Noto Sans Devanagari, sans-serif",
+        "fontSize": "14px",
+        "fontWeight": 400,
+        "lineHeight": 1.5
+      },
+      "label-lg": {
+        "fontFamily": "Plus Jakarta Sans, Noto Sans Bengali, Noto Sans Devanagari, sans-serif",
+        "fontSize": "14px",
+        "fontWeight": 500,
+        "lineHeight": 1.4
+      },
+      "label-md": {
+        "fontFamily": "Plus Jakarta Sans, Noto Sans Bengali, Noto Sans Devanagari, sans-serif",
+        "fontSize": "12px",
+        "fontWeight": 500,
+        "lineHeight": 1.4
+      },
+      "number-lg": {
+        "fontFamily": "Plus Jakarta Sans, sans-serif",
+        "fontSize": "28px",
+        "fontWeight": 600,
+        "lineHeight": 1.2,
+        "fontFeature": "tnum"
+      },
+      "body-lg": {
+        "fontFamily": "Plus Jakarta Sans, Noto Sans Bengali, Noto Sans Devanagari, sans-serif",
+        "fontSize": "16px",
+        "fontWeight": 400,
+        "lineHeight": 1.6
+      },
+      "display-lg": {
+        "fontFamily": "Plus Jakarta Sans, sans-serif",
+        "fontSize": "36px",
+        "fontWeight": 700,
+        "lineHeight": 1.15
+      }
+    },
+    "rounded": {
+      "sm": "6px",
+      "md": "10px",
+      "lg": "16px",
+      "full": "9999px"
+    },
+    "spacing": {
+      "base": "4px",
+      "sm": "8px",
+      "md": "16px",
+      "lg": "24px",
+      "xl": "32px",
+      "control": "44px",
+      "row": "48px",
+      "content-max": "1080px"
+    },
+    "components": {
+      "button-primary": {
+        "backgroundColor": "{colors.primary}",
+        "textColor": "{colors.on-primary}",
+        "rounded": "{rounded.md}",
+        "height": "{spacing.control}"
+      },
+      "button-secondary": {
+        "backgroundColor": "{colors.surface}",
+        "textColor": "{colors.on-surface}",
+        "rounded": "{rounded.md}",
+        "height": "{spacing.control}"
+      },
+      "input": {
+        "backgroundColor": "{colors.surface}",
+        "textColor": "{colors.on-surface}",
+        "rounded": "{rounded.md}",
+        "height": "{spacing.control}"
+      },
+      "nav-item-active": {
+        "backgroundColor": "{colors.primary-container}",
+        "textColor": "{colors.on-primary-container}",
+        "rounded": "{rounded.md}"
+      },
+      "table-header": {
+        "backgroundColor": "{colors.surface-container}",
+        "textColor": "{colors.on-surface-variant}",
+        "height": "40px"
+      },
+      "table-row": {
+        "backgroundColor": "{colors.surface}",
+        "textColor": "{colors.on-surface}",
+        "height": "{spacing.row}"
+      },
+      "badge-status": {
+        "backgroundColor": "{colors.success-container}",
+        "textColor": "{colors.on-success-container}",
+        "rounded": "{rounded.full}"
+      }
+    }
+  },
+  "guidelines": {
+    "overview": [
+      "Category: Healthcare & Clinical Operations; sub-category: Neighborhood OPD clinic booking & queue tracking.",
+      "Users and usage: Patients in Asansol, Kulti, and Barakar booking slots on basic smartphones; clinic receptionists updating live OPD flow; admin managing doctor schedules and fees.",
+      "What suits it: Mobile-first layout inspired by high-clarity utility apps (Super.money/Blinkit) with generous touch targets (44px), instant visual contrast, simple cards, and low cognitive load on 3G/4G connections.",
+      "Concept: Clean dispensary OPD token board with warm teal accent and clear live status badge. Brand moment: Minimalist header with quick locality pill switch (Asansol, Kulti, Barakar) and language toggle (English, বাংলা, हिन्दी).",
+      "User choices: Warm modern palette with strong accent, mobile-first Android focus, rounded cards, no clutter/decorative medical cliparts, language switch English/Bengali/Hindi, Google sign-in for staff, full demo management.",
+      "This design is deliberate: its fonts, colours, flat surfaces, spacing and calm motion take precedence over generic visual defaults."
+    ],
+    "colors": [
+      "Deep clinical cyan-teal (#0e7490) paired with warm slate greys (#0f172a, #475569, #f8fafc) and emergency amber/red for warnings.",
+      "The primary marks the main action, the selected item, links and focus; everything else stays neutral.",
+      "Statuses: Awaiting confirmation -> warning-container (#fffbeb / #92400e), Confirmed -> info-container (#eff6ff / #1e40af), Checked In -> primary-container (#ecfeff / #155e75), In Consultation -> success-container (#ecfdf5 / #065f46), Completed -> surface-container (#f1f5f9 / #475569), Declined/No-show -> error-container (#fef2f2 / #991b1b). Each shows its word in a pill."
+    ],
+    "typography": [
+      "Plus Jakarta Sans with Noto Sans Bengali and Noto Sans Devanagari fallbacks at 400, 500, 600, 700: clear, open apertures, highly legible on 360px mobile viewports.",
+      "Labels 12px in on-surface-variant, the smallest size used. Currency formatted as ₹ (e.g. ₹400 Consultation Fee), dates in DD MMM YYYY, times in 12-hour AM/PM format (e.g. 5:30 PM), Indian phone format (+91 XXXXX XXXXX)."
+    ],
+    "layout": [
+      "Navigation: Mobile top bar with CareQueue brand, language switcher, and role button (Staff Login / Patient Home); desktop max width 1080px centered.",
+      "Content up to 1080px with 16px mobile gutters (24px desktop); persistent sticky bottom action bar on mobile appointment flows.",
+      "Breakpoints: desktop from 1024px; tablet 768 to 1023px; phone below 768px with stacked cards, 44px min touch buttons, zero horizontal overflow."
+    ],
+    "elevation_and_depth": [
+      "Flat design with subtle 1px border (#e2e8f0) and soft neutral shadow on floating bottom action bars and confirmation bottom sheets."
+    ],
+    "shapes": [
+      "10px corners on buttons and inputs; 16px on doctor and queue cards; fully round pills for queue tokens and status badges."
+    ],
+    "components": [
+      "States: hover tints surface, active shows 2px cyan ring, disabled is opacity-40.",
+      "Names (Doctor name, clinic name, patient first name) show in full; tokens show prominent bold text (e.g. #A-014) in mono/tnum font.",
+      "Emergency Advisory Banner: Persistent warm amber banner stating 'For immediate medical emergencies, please visit the nearest hospital emergency room directly or dial 102/108.'",
+      "Signature 1: Live OPD Token Card showing current token being seen, patient's own token, and dynamic wait calculation labeled 'Estimated wait time (Subject to patient case complexity)'.",
+      "Signature 2: Staff Rapid Queue Triage Bar with 3 bold one-tap buttons: [Check In], [Call Next (Token A-XX)], and [Mark Completed].",
+      "Signature 3: Locality selector chips (All Areas, Asansol, Kulti, Barakar) with instant filtering of clinic and doctor cards.",
+      "Filter bars hold search and area/specialty chips in one accessible horizontally scrollable strip without scrollbars."
+    ],
+    "dos_and_donts": [
+      "Do: Include emergency advisory banner on patient booking and queue screens; provide direct 'Call Clinic' button with phone icon; show 'Auto-refreshes every 15s' on queue tracker; display prominent 'DEMO DATA' badge with 1-click purge in Admin.",
+      "Don't: Never use decorative generic medical illustrations or stock photos; don't make patients create an account or password to request an appointment; don't hide clinic phone number or address; don't show full patient phone numbers or surnames on shared queue screens."
+    ]
+  },
+  "screens": [
+    "In build order; screen 1 is what the main user sees after signing in.",
+    "1. `/` Patient Home: Patients; answers \"Which doctor is available today in Asansol, Kulti, or Barakar?\"; area selector pills, search bar, specialty shortcuts, doctor cards with fees and next available slot; main action \"View Doctor & Book\".",
+    "2. `/book/:doctorId` Appointment Request: Patients; answers \"How do I request a consultation slot without an account?\"; stepped form (Date & Slot, Patient Name, Mobile Number, Optional symptoms/reason), sticky footer with fee summary; main action \"Submit Request\".",
+    "3. `/queue/:referenceCode` Live Queue & Status Tracker: Patients; answers \"Where am I in line and when should I arrive at the clinic?\"; live token status (Current token being seen vs Patient token), estimated wait notice, clinic address & 1-tap call button, auto-refresh 15s timer; main action \"Call Clinic\".",
+    "4. `/staff/dashboard` Staff OPD Queue Manager: Receptionists & Doctors; answers \"Who is next in line and how do I manage today's walk-ins and requests?\"; quick stats (Checked-in, Waiting, Completed), 3 primary triage buttons (Check In, Call Next, Complete Visit), tabs for Requests, Active Queue, Walk-ins, pause/resume queue toggle; main action \"Call Next Patient\".",
+    "5. `/admin` Clinic & Schedule Operations: Admin; answers \"How do I configure clinics, doctors, timings, fees, and clean demo data?\"; clinic list with active doctors, slot generator, visit duration config, staff credentials, and 'DEMO DATA' management strip; main action \"Add Doctor / Clinic\".",
+    "6. `/privacy` Privacy & Telemedicine Notice: Patients & Staff; answers \"How is patient contact information handled in public clinic queues?\"; token anonymization policy, in-app notification terms, local data safety; main action \"Back to Clinics\"."
+  ],
+  "first_run": [
+    "Demo data: 3 clinics (Asansol City Care Polyclinic, Kulti Health Hub, Barakar Medicare Dispensary), 6 doctors (General Physician, Pediatrician, Gynecologist, Orthopedic, Cardiologist, ENT) with real INR fees (₹300 - ₹600), 12 demo bookings in various statuses (Awaiting, Confirmed, Checked In, Completed) with tokens A011 through A022. Clearly tagged with DEMO badge.",
+    "The sign-in page shows staff clinic credentials selector and Google Sign-in mockup with clean single-click demo staff login."
+  ],
+  "customer_pages": [
+    "Patients can search and filter doctors by Area (Asansol, Kulti, Barakar) and Specialty (General Medicine, Pediatrics, Ortho, etc.) and view next available slot with fee in ₹.",
+    "Trust from checkable facts: Exact clinic address with landmark, direct reception phone number, OPD timing windows, and transparent estimated wait notice."
+  ]
+}

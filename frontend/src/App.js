@@ -1,56 +1,48 @@
-import { useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { SignUp } from "@clerk/react";
+import { Toaster } from "@/components/ui/sonner";
+import ClerkAuthProvider from "@/components/auth/ClerkAuthProvider";
+import { LangProvider } from "@/lib/i18n";
+import PublicLayout from "@/components/cq/PublicLayout";
+import StaffLayout, { AdminOnly } from "@/components/cq/StaffLayout";
+import Home from "@/pages/Home";
+import DoctorPage from "@/pages/DoctorPage";
+import ClinicPage from "@/pages/ClinicPage";
+import BookPage from "@/pages/BookPage";
+import StatusPage from "@/pages/StatusPage";
+import StatusLookup from "@/pages/StatusLookup";
+import Privacy from "@/pages/Privacy";
+import SignInPage from "@/pages/SignInPage";
+import StaffDashboard from "@/pages/staff/StaffDashboard";
+import AdminPage from "@/pages/admin/AdminPage";
 
 function App() {
   return (
-    <div className="App">
+    <LangProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <ClerkAuthProvider>
+          <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/doctor/:id" element={<DoctorPage />} />
+              <Route path="/clinic/:id" element={<ClinicPage />} />
+              <Route path="/book/:doctorId" element={<BookPage />} />
+              <Route path="/s/:token" element={<StatusPage />} />
+              <Route path="/status" element={<StatusLookup />} />
+              <Route path="/privacy" element={<Privacy />} />
+            </Route>
+            <Route path="/sign-in/*" element={<SignInPage />} />
+            <Route path="/sign-up/*" element={<div className="flex min-h-screen items-center justify-center bg-cq-cream p-4"><SignUp routing="path" path="/sign-up" signInUrl="/sign-in" /></div>} />
+            <Route element={<StaffLayout />}>
+              <Route path="/staff" element={<StaffDashboard />} />
+              <Route path="/admin" element={<AdminOnly><AdminPage /></AdminOnly>} />
+            </Route>
+          </Routes>
+        </ClerkAuthProvider>
       </BrowserRouter>
-    </div>
+      <Toaster position="top-center" richColors />
+    </LangProvider>
   );
 }
 

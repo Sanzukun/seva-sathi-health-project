@@ -9,12 +9,25 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans"', '"Noto Sans Bengali"', '"Noto Sans Devanagari"', 'sans-serif'],
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
       },
       colors: {
+        cq: {
+          cream: '#FBF6EF',
+          ink: '#1F1A17',
+          muted: '#6B5E55',
+          line: '#EADFD2',
+          accent: '#C2410C',
+          deep: '#9A3412',
+          soft: '#FFEDD5',
+          sand: '#F5EDE3',
+        },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
