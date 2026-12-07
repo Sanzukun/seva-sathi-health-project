@@ -104,9 +104,19 @@
             posthog.init("phc_DbsPb39SRc8z3EiQ6Dhj6ikv4H4rTKcht9d4sZSesceP", {
                 api_host: "https://ap.emergent.sh",
                 person_profiles: "identified_only", // or 'always' to create profiles for anonymous users as well,
+                before_send: function (ev) {
+                    var mask = function (v) { return typeof v === "string" ? v.replace(/\/s\/[^/?#]+/g, "/s/[private]") : v; };
+                    if (ev && ev.properties) {
+                        ["$current_url", "$pathname", "$referrer", "$initial_current_url", "$initial_pathname"].forEach(function (k) {
+                            if (k in ev.properties) ev.properties[k] = mask(ev.properties[k]);
+                        });
+                    }
+                    return ev;
+                },
                 session_recording: {
                     recordCrossOriginIframes: true,
                     capturePerformance: false,
+                    maskAllInputs: true,
                 },
             });
         </script>

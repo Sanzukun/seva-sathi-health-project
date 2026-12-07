@@ -145,7 +145,7 @@ function DoctorForm({ value, clinics, specialties, onSave, onClose }) {
               <input data-testid="doctor-photo-input" className={inputCls} value={f.photo_url || ""} onChange={set("photo_url")} placeholder="https://…" />
             </div>
           </F>
-          <F label="Schedule shown to patients (optional)" hint="e.g. 'Every Saturday · 6:00 PM'. If set, patients see this instead of the hours list.">
+          <F label="Schedule shown to patients (optional)" hint="e.g. 'Every Saturday · 6:00 PM'. If set, patients see this text above the bookable hours. Update it when you change hours.">
             <input data-testid="doctor-schedule-input" className={inputCls} maxLength={200} value={f.schedule_note || ""} onChange={set("schedule_note")} />
           </F>
           <div className="grid grid-cols-2 gap-3">

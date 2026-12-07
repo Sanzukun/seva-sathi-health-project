@@ -13,7 +13,7 @@ now = datetime.now(timezone.utc).isoformat()
 ASSETS = "https://customer-assets-gfyr7b9c.emergentagent.net/job_carequeue-asansol--97kb3wni/artifacts/"
 
 CLINIC_NAME = "SS Healthcare & Diagnostic Centre"
-clinic = db.clinics.find_one({"name": CLINIC_NAME})
+clinic = db.clinics.find_one({"name": CLINIC_NAME, "area": "Kulti"})
 if not clinic:
     clinic = {"id": str(uuid.uuid4()), "name": CLINIC_NAME, "area": "Kulti",
               "address": "Kulti Sec, Kulti, West Bengal, India", "branch": "Kulti Sec", "phone": None, "token_prefix": "S",

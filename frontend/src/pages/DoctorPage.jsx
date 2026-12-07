@@ -92,7 +92,7 @@ export default function DoctorPage() {
         <div>
           <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-cq-muted"><Clock className="h-3.5 w-3.5" /> {t("hours")}</p>
           {doctor.schedule_note && <p className="mb-1 text-base font-bold" data-testid="doctor-schedule-note">{doctor.schedule_note}</p>}
-          {!doctor.schedule_note && <HoursList hours={doctor.hours} />}
+          <HoursList hours={doctor.hours} />
         </div>
       </section>
       <ClinicInfo clinic={clinic} />

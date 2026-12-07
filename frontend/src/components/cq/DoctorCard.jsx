@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarClock, MapPin } from "lucide-react";
 import { useT } from "@/lib/i18n";
@@ -5,8 +6,9 @@ import { fmtTime, relDay } from "@/lib/format";
 import { DemoBadge } from "@/components/cq/PublicLayout";
 
 export const Initials = ({ name, photo, size = "h-12 w-12 text-base" }) => {
-  if (photo) {
-    return <img src={photo} alt={name} loading="lazy" className={`shrink-0 rounded-2xl bg-cq-sand object-cover object-top ${size}`} />;
+  const [broken, setBroken] = useState(false);
+  if (photo && !broken) {
+    return <img src={photo} alt={name} loading="lazy" onError={() => setBroken(true)} className={`shrink-0 rounded-2xl bg-cq-sand object-cover object-top ${size}`} />;
   }
   const parts = (name || "").replace(/^Dr\.?\s*/i, "").replace(/\(DEMO\)/, "").trim().split(/\s+/);
   const ini = (parts[0]?.[0] || "") + (parts[1]?.[0] || "");
