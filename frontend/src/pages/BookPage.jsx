@@ -153,6 +153,7 @@ export default function BookPage() {
       const msg = errMsg(e);
       setError(msg);
       setSubmitting(false);
+      if (e?.response) clientKey.current = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       if ([409, 422].includes(e?.response?.status) && /slot|time|date/i.test(msg)) {
         setSlot("");
         setStep(0);

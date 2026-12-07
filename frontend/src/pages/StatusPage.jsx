@@ -67,8 +67,13 @@ export default function StatusPage() {
       setError(null);
       setNeedSignIn(false);
     } catch (e) {
-      if (e?.response?.status === 403 && !isSignedIn) setNeedSignIn(true);
-      else setError(errMsg(e));
+      if (e?.response?.status === 403 && !isSignedIn) {
+        setS(null);
+        setNeedSignIn(true);
+      } else {
+        if ([401, 403, 404].includes(e?.response?.status)) setS(null);
+        setError(errMsg(e));
+      }
     } finally {
       setBusy(false);
     }

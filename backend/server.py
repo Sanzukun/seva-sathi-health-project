@@ -3,6 +3,7 @@ import logging
 import os
 import sys
 from contextlib import suppress
+from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -56,6 +57,8 @@ async def startup():
     for old, new in RETIRED_ROLES.items():
         await db.users.update_many({"role": old}, {"$set": {"role": new}})
     await ensure_seed()
+    await db.help_messages.update_many({"expires_at": {"$exists": False}},
+                                       {"$set": {"expires_at": datetime.now(timezone.utc)}})
 
 
 @app.on_event("shutdown")
