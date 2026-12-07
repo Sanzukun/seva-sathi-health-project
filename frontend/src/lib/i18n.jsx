@@ -123,6 +123,9 @@ const en = {
   helpNote: "AI assistant (ChatGPT) for questions about using the app, bookings, status links, timings and clinic contacts. It does not give medical advice and can make mistakes.",
   helpHint: "Ask things like “How do I check my status?” or “When does Dr. K. Pushpal sit?”",
   helpPh: "Type your question",
+  helpNew: "New chat",
+  helpPrivacy: "Please don't type personal or medical details. Phone numbers and reference codes are removed automatically. Questions are sent to the AI provider and deleted after 24 hours.",
+  pv_8: "The Help chat is an AI assistant (ChatGPT). Your questions are sent to the AI provider to get an answer and are deleted from our system after 24 hours. Phone numbers and reference codes are removed before sending. Please don't type personal or medical details.",
   noOnline: "Online slot times are not set for this doctor yet. Please visit or contact the clinic to book.",
 };
 
@@ -249,6 +252,9 @@ const bn = {
   helpNote: "AI সহকারী (ChatGPT): অ্যাপ ব্যবহার, বুকিং, স্ট্যাটাস লিঙ্ক, সময় ও ক্লিনিকের যোগাযোগ নিয়ে প্রশ্নের উত্তর দেয়। এটি চিকিৎসা পরামর্শ দেয় না এবং ভুল করতে পারে।",
   helpHint: "যেমন: “আমার স্ট্যাটাস কীভাবে দেখব?”",
   helpPh: "আপনার প্রশ্ন লিখুন",
+  helpNew: "নতুন চ্যাট",
+  helpPrivacy: "ব্যক্তিগত বা রোগের তথ্য লিখবেন না। ফোন নম্বর ও রেফারেন্স কোড নিজে থেকে মুছে যায়। প্রশ্ন AI প্রদানকারীর কাছে যায় এবং ২৪ ঘণ্টা পরে মুছে যায়।",
+  pv_8: "সাহায্য চ্যাট একটি AI সহকারী (ChatGPT)। আপনার প্রশ্ন উত্তরের জন্য AI প্রদানকারীর কাছে যায় এবং ২৪ ঘণ্টা পরে মুছে যায়। ফোন নম্বর ও রেফারেন্স কোড পাঠানোর আগে মুছে ফেলা হয়।",
   noOnline: "এই ডাক্তারের অনলাইন সময় এখনও ঠিক হয়নি। বুক করতে ক্লিনিকে যান বা যোগাযোগ করুন।",
 };
 
@@ -375,6 +381,9 @@ const hi = {
   helpNote: "AI सहायक (ChatGPT): ऐप के इस्तेमाल, बुकिंग, स्टेटस लिंक, समय और क्लिनिक संपर्क के सवालों के जवाब देता है। यह चिकित्सा सलाह नहीं देता और गलती कर सकता है।",
   helpHint: "जैसे: “मैं अपनी स्थिति कैसे देखूँ?”",
   helpPh: "अपना सवाल लिखें",
+  helpNew: "नई चैट",
+  helpPrivacy: "कृपया निजी या बीमारी की जानकारी न लिखें। फ़ोन नंबर और रेफ़रेंस कोड अपने आप हटा दिए जाते हैं। सवाल AI प्रदाता को भेजे जाते हैं और 24 घंटे बाद हटा दिए जाते हैं।",
+  pv_8: "मदद चैट एक AI सहायक (ChatGPT) है। आपके सवाल जवाब के लिए AI प्रदाता को भेजे जाते हैं और 24 घंटे बाद हटा दिए जाते हैं। भेजने से पहले फ़ोन नंबर और रेफ़रेंस कोड हटा दिए जाते हैं।",
   noOnline: "इस डॉक्टर के ऑनलाइन समय अभी तय नहीं हैं। बुक करने के लिए क्लिनिक आएँ या संपर्क करें।",
 };
 

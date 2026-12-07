@@ -1,6 +1,8 @@
 import json
 import os
+import re
 import time
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from emergentintegrations.llm.chat import LlmChat, StreamDone, TextDelta, UserMessage
@@ -16,6 +18,22 @@ LANG_NAME = {"en": "English", "bn": "Bengali", "hi": "Hindi"}
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 _ip_hits: dict[str, list[float]] = {}
 IP_LIMIT, IP_WINDOW, SESSION_LIMIT = 20, 600, 30
+
+EMERGENCY = re.compile(
+    r"emergenc|chest pain|heart attack|can'?t breathe|cannot breathe|breathing (problem|difficult|trouble)|unconscious|"
+    r"faint|bleeding|accident|seizure|stroke|suicid|overdose|poison|জরুরি|বুকে ব্যথা|শ্বাসকষ্ট|অজ্ঞান|রক্তপাত|দুর্ঘটনা|"
+    r"आपात|इमरजेंसी|सीने में दर्द|सांस|बेहोश|खून बह|दुर्घटना|हार्ट अटैक", re.I)
+EMERGENCY_REPLY = {
+    "en": "This sounds like it could be an emergency. Please call 112 now or go to the nearest hospital emergency department. Sehat Sathi is not for emergencies.",
+    "bn": "এটি জরুরি অবস্থা হতে পারে। এখনই ১১২-তে ফোন করুন বা নিকটতম হাসপাতালের ইমার্জেন্সিতে যান। Sehat Sathi জরুরি পরিষেবা নয়।",
+    "hi": "यह आपात स्थिति हो सकती है। अभी 112 पर कॉल करें या नज़दीकी अस्पताल की इमरजेंसी में जाएँ। Sehat Sathi आपात स्थिति के लिए नहीं है।",
+}
+
+
+def _redact(text: str) -> str:
+    text = re.sub(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)", "[number removed]", text)
+    text = re.sub(r"\bCQ-?[A-Z0-9]{6}\b", "[code removed]", text, flags=re.I)
+    return re.sub(r"/s/[A-Za-z0-9_-]{10,}", "/s/[link removed]", text)
 
 RULES = """You are the help assistant for Sehat Sathi, a pilot web app for finding doctors, requesting appointments and tracking clinic queues in Asansol, Kulti and Barakar (West Bengal, India).
 
@@ -85,10 +103,24 @@ async def help_chat(body: HelpIn, request: Request):
     history = await db.help_messages.find({"session_id": sid}, NO_ID).sort("at", -1).to_list(8)
     transcript = "\n".join(f"{'User' if m['role'] == 'user' else 'Assistant'}: {m['text']}" for m in reversed(history))
     lang = LANG_NAME.get(body.lang or "en", "English")
-    system = (f"{RULES}\n\nToday's date (Asia/Kolkata): {today_ist()}.\nReply in {lang} unless the user writes in "
-              f"another language.\n\nActive clinics and doctors:\n{await _directory()}")
-    prompt = (f"Earlier conversation:\n{transcript}\n\n" if transcript else "") + f"User question: {body.message.strip()}"
-    await db.help_messages.insert_one({"session_id": sid, "role": "user", "text": body.message.strip(), "at": now_iso()})
+    system = (f"{RULES}\n\nToday's date (Asia/Kolkata): {today_ist()}.\nAlways reply in {lang} (the language the user "
+              f"selected in the app).\n\nActive clinics and doctors:\n{await _directory()}")
+    question = _redact(body.message.strip())
+    prompt = (f"Earlier conversation:\n{transcript}\n\n" if transcript else "") + f"User question: {question}"
+    expires = datetime.now(timezone.utc) + timedelta(hours=24)
+    await db.help_messages.insert_one({"session_id": sid, "role": "user", "text": question, "at": now_iso(),
+                                       "expires_at": expires})
+
+    if EMERGENCY.search(body.message):
+        reply = EMERGENCY_REPLY.get(body.lang or "en", EMERGENCY_REPLY["en"])
+
+        async def fixed():
+            await db.help_messages.insert_one({"session_id": sid, "role": "assistant", "text": reply, "at": now_iso(),
+                                               "expires_at": expires})
+            yield f"data: {json.dumps({'delta': reply})}\n\n"
+            yield f"data: {json.dumps({'done': True})}\n\n"
+        return StreamingResponse(fixed(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     chat = LlmChat(api_key=os.environ["EMERGENT_LLM_KEY"], session_id=f"help-{sid}-{count}",
                    system_message=system).with_model("openai", os.environ["HELP_CHAT_MODEL"])
@@ -105,7 +137,8 @@ async def help_chat(body: HelpIn, request: Request):
         except Exception:
             yield f"data: {json.dumps({'error': 'The help assistant is unavailable right now. Please try again.'})}\n\n"
             return
-        await db.help_messages.insert_one({"session_id": sid, "role": "assistant", "text": "".join(out), "at": now_iso()})
+        await db.help_messages.insert_one({"session_id": sid, "role": "assistant", "text": "".join(out), "at": now_iso(),
+                                           "expires_at": expires})
         yield f"data: {json.dumps({'done': True})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream",

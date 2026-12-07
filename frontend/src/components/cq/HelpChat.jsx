@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { MessageCircleQuestion, Send, X } from "lucide-react";
+import { MessageCircleQuestion, RotateCcw, Send, X } from "lucide-react";
 import { API } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -45,6 +45,11 @@ export default function HelpChat() {
   const session = useRef(newSession());
   const endRef = useRef(null);
   const scroll = () => setTimeout(() => endRef.current?.scrollIntoView({ block: "end" }), 0);
+  const reset = () => {
+    session.current = newSession();
+    setMsgs([]);
+    setInput("");
+  };
 
   const send = async (e) => {
     e?.preventDefault();
@@ -77,7 +82,14 @@ export default function HelpChat() {
           <SheetHeader className="border-b border-cq-line p-4 text-left">
             <div className="flex items-center justify-between">
               <SheetTitle>{t("helpTitle")}</SheetTitle>
-              <button data-testid="help-chat-close" onClick={() => setOpen(false)} aria-label="Close"><X className="h-5 w-5" /></button>
+              <div className="flex items-center gap-3">
+                {msgs.length > 0 && (
+                  <button data-testid="help-chat-new" disabled={busy} onClick={reset} className="inline-flex items-center gap-1 text-sm font-semibold text-cq-accent disabled:opacity-40">
+                    <RotateCcw className="h-4 w-4" /> {t("helpNew")}
+                  </button>
+                )}
+                <button data-testid="help-chat-close" onClick={() => setOpen(false)} aria-label="Close"><X className="h-5 w-5" /></button>
+              </div>
             </div>
             <SheetDescription className="text-xs">{t("helpNote")}</SheetDescription>
           </SheetHeader>
@@ -85,6 +97,7 @@ export default function HelpChat() {
             <p className="rounded-2xl bg-amber-50 p-3 text-xs text-amber-900">{t("emergency")}</p>
             {msgs.length === 0 && <p className="text-sm text-cq-muted">{t("helpHint")}</p>}
             {msgs.map((m, i) => <Bubble key={i} m={m} i={i} />)}
+            <p className="text-[11px] text-cq-muted">{t("helpPrivacy")}</p>
             <div ref={endRef} />
           </div>
           <form onSubmit={send} className="flex gap-2 border-t border-cq-line p-3">
