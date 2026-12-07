@@ -7,7 +7,7 @@ function AuthShell({ children }) {
   return (
     <div className="flex min-h-screen bg-cq-cream text-cq-ink">
       <aside className="hidden w-[42%] flex-col justify-between bg-cq-ink p-10 text-white lg:flex">
-        <span className="text-white"><BrandMark /></span>
+        <BrandMark light />
         <div className="space-y-4">
           <h1 className="text-4xl font-extrabold leading-tight">Sign in to Sehat Sathi</h1>
           <p className="text-white/70">Patients: request appointments and track your queue status. Clinic staff: manage your clinic's requests and queue.</p>

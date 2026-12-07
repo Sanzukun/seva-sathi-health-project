@@ -7,8 +7,8 @@ import HelpChat from "@/components/cq/HelpChat";
 
 const LOGO_URL = "https://customer-assets-gfyr7b9c.emergentagent.net/job_carequeue-asansol--97kb3wni/artifacts/5e3e0582e34c18b0_ChatGPT%20Image%20Dec%207%2C%202026%2C%2011_22_35%20AM.png";
 
-export const BrandMark = () => (
-  <Link to="/" data-testid="brand-home-link" className="flex items-center gap-2 font-extrabold text-cq-ink">
+export const BrandMark = ({ light = false }) => (
+  <Link to="/" data-testid="brand-home-link" className={`flex items-center gap-2 font-extrabold ${light ? "text-white" : "text-cq-ink"}`}>
     <img src={LOGO_URL} alt="" width="36" height="36" className="h-9 w-9 rounded-xl bg-white object-contain" />
     <span className="text-lg tracking-tight">Sehat Sathi</span>
   </Link>
