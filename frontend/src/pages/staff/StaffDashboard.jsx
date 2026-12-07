@@ -24,7 +24,7 @@ function DurationEditor({ doctor, onSave }) {
   );
 }
 
-function QueueHero({ current, waiting, paused, doctor, onComplete, onNext, onSaveDuration }) {
+function QueueHero({ busy, current, waiting, paused, doctor, onComplete, onNext, onSaveDuration }) {
   return (
     <section className="grid gap-4 rounded-3xl bg-cq-ink p-5 text-white md:grid-cols-[1.2fr_1fr]" data-testid="queue-hero">
       <div className="space-y-2">
@@ -40,8 +40,8 @@ function QueueHero({ current, waiting, paused, doctor, onComplete, onNext, onSav
         </div>
         <DurationEditor doctor={doctor} onSave={onSaveDuration} />
         <div className="hidden gap-2 md:flex">
-          <ActBtn className="h-12 flex-1" data-testid="hero-complete-button" disabled={!current} onClick={onComplete}>Complete visit</ActBtn>
-          <ActBtn variant="primary" className="h-12 flex-1" data-testid="hero-next-button" disabled={paused || (!current && !waiting.length)} onClick={onNext}>Next patient</ActBtn>
+          <ActBtn className="h-12 flex-1" data-testid="hero-complete-button" disabled={busy || !current} onClick={onComplete}>Complete visit</ActBtn>
+          <ActBtn variant="primary" className="h-12 flex-1" data-testid="hero-next-button" disabled={busy || paused || (!current && !waiting.length)} onClick={onNext}>Next patient</ActBtn>
         </div>
       </div>
     </section>
@@ -82,6 +82,7 @@ export default function StaffDashboard() {
   const [walkin, setWalkin] = useState(false);
   const [checkin, setCheckin] = useState(false);
   const [tab, setTab] = useState("requests");
+  const [qBusy, setQBusy] = useState(false);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -125,8 +126,13 @@ export default function StaffDashboard() {
   const action = (a, act, extra = {}, ok) => run(() => post(`/staff/appointments/${a.id}/action`, { action: act, ...extra }), ok);
   const sure = (msg) => window.confirm(msg);
 
-  const next = () => run(() => post("/staff/queue/next", { doctor_id: doctorId }), (r) => (r.called ? `Calling ${r.called.token} · ${r.called.first_name}` : `Completed ${r.completed}. No one else waiting.`));
-  const complete = () => run(() => post("/staff/queue/complete", { doctor_id: doctorId }), (r) => `Visit ${r.completed} completed`);
+  const queueAct = async (fn, ok) => {
+    if (qBusy) return;
+    setQBusy(true);
+    try { await run(fn, ok); } finally { setQBusy(false); }
+  };
+  const next = () => queueAct(() => post("/staff/queue/next", { doctor_id: doctorId, current_id: g.current?.id || null }), (r) => (r.called ? `Calling ${r.called.token} · ${r.called.first_name}` : `Completed ${r.completed}. No one else waiting.`));
+  const complete = () => queueAct(() => post("/staff/queue/complete", { doctor_id: doctorId }), (r) => `Visit ${r.completed} completed`);
   const togglePause = () => run(() => post("/staff/queue/pause", { paused: !board.clinic.queue_paused }), (r) => (r.queue_paused ? "Queue paused" : "Queue resumed"));
   const saveDuration = (minutes) => run(() => call("patch", `/staff/doctors/${doctorId}/duration`, { data: { minutes }, params: scope }), "Consultation time saved");
 
@@ -183,7 +189,7 @@ export default function StaffDashboard() {
       </div>
 
       {doctor && isToday && (
-        <QueueHero current={g.current} waiting={g.waiting} paused={c.queue_paused} doctor={doctor} onComplete={complete} onNext={next} onSaveDuration={saveDuration} />
+        <QueueHero busy={qBusy} current={g.current} waiting={g.waiting} paused={c.queue_paused} doctor={doctor} onComplete={complete} onNext={next} onSaveDuration={saveDuration} />
       )}
       {!isToday && <p className="rounded-2xl bg-cq-sand p-3 text-sm" data-testid="not-today-note">Viewing {fmtDate(board.date)}. Queue actions work only for today.</p>}
 
@@ -242,8 +248,8 @@ export default function StaffDashboard() {
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-cq-line bg-white/95 p-3 backdrop-blur" data-testid="staff-action-bar">
           <div className="mx-auto grid max-w-6xl grid-cols-3 gap-2">
             <ActBtn className="h-14 text-base" data-testid="bar-checkin-button" onClick={() => setCheckin(true)}>Check in</ActBtn>
-            <ActBtn variant="primary" className="h-14 text-base" data-testid="bar-next-button" disabled={c.queue_paused || (!g.current && !g.waiting.length)} onClick={next}>Next patient</ActBtn>
-            <ActBtn variant="dark" className="h-14 text-base" data-testid="bar-complete-button" disabled={!g.current} onClick={complete}>Complete visit</ActBtn>
+            <ActBtn variant="primary" className="h-14 text-base" data-testid="bar-next-button" disabled={qBusy || c.queue_paused || (!g.current && !g.waiting.length)} onClick={next}>Next patient</ActBtn>
+            <ActBtn variant="dark" className="h-14 text-base" data-testid="bar-complete-button" disabled={qBusy || !g.current} onClick={complete}>Complete visit</ActBtn>
           </div>
         </div>
       )}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Check } from "lucide-react";
-import { api, errMsg, rememberRequest } from "@/lib/api";
+import { api, errMsg } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { EmergencyBanner } from "@/components/cq/PublicLayout";
@@ -131,7 +131,6 @@ export default function BookPage() {
         doctor_id: doctorId, date, slot_time: slot, patient_name: form.name.trim(), mobile: mobileDigits,
         reason: form.reason.trim() || null, client_key: clientKey.current,
       });
-      rememberRequest({ token: data.access_token, ref: data.ref_code, doctor: info.doctor.name, date, slot, at: Date.now() });
       nav(`/s/${data.access_token}?new=1`, { replace: true });
     } catch (e) {
       const msg = errMsg(e);

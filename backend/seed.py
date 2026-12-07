@@ -48,14 +48,19 @@ async def seed_demo():
 
 
 async def remove_demo() -> dict:
-    clinic_ids = [c["id"] async for c in db.clinics.find({"is_demo": True}, {"_id": 0, "id": 1})]
-    scope = {"$or": [{"is_demo": True}, {"clinic_id": {"$in": clinic_ids}}]}
+    """Delete only records flagged is_demo; a demo clinic that holds real doctors or appointments is kept."""
     res = {
-        "appointments": (await db.appointments.delete_many(scope)).deleted_count,
-        "doctors": (await db.doctors.delete_many(scope)).deleted_count,
-        "audit_events": (await db.audit_events.delete_many({"clinic_id": {"$in": clinic_ids}})).deleted_count,
-        "clinics": (await db.clinics.delete_many({"is_demo": True})).deleted_count,
+        "appointments": (await db.appointments.delete_many({"is_demo": True})).deleted_count,
+        "doctors": (await db.doctors.delete_many({"is_demo": True})).deleted_count,
     }
+    clinic_ids = []
+    async for c in db.clinics.find({"is_demo": True}, {"_id": 0, "id": 1}):
+        in_use = (await db.doctors.count_documents({"clinic_id": c["id"]})
+                  or await db.appointments.count_documents({"clinic_id": c["id"]}))
+        if not in_use:
+            clinic_ids.append(c["id"])
+    res["audit_events"] = (await db.audit_events.delete_many({"clinic_id": {"$in": clinic_ids}})).deleted_count
+    res["clinics"] = (await db.clinics.delete_many({"id": {"$in": clinic_ids}})).deleted_count
     await db.staff_invites.delete_many({"clinic_id": {"$in": clinic_ids}})
     await db.users.update_many({"clinic_id": {"$in": clinic_ids}, "role": "staff"},
                                {"$set": {"role": "pending", "clinic_id": None}})

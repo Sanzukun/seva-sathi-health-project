@@ -111,8 +111,10 @@ async def appointment_action(appt_id: str, body: ActionIn, ctx: dict = Depends(s
     sets, note = {}, body.note
     if body.action in ("confirm", "reschedule"):
         nd, ns = body.date or a["date"], body.slot_time or a.get("slot_time")
-        if (nd, ns) != (a["date"], a.get("slot_time")):
+        changed = (nd, ns) != (a["date"], a.get("slot_time"))
+        if changed or body.action == "confirm":
             await validate_slot(await _doctor(cid, a["doctor_id"]), nd, ns, exclude_id=a["id"])
+        if changed:
             sets.update(date=nd, slot_time=ns)
             note = f"Slot changed from {a['date']} {a.get('slot_time')} to {nd} {ns}" + (f". {body.note}" if body.note else "")
         elif body.action == "reschedule":
@@ -187,6 +189,7 @@ async def add_walkin(body: WalkinIn, ctx: dict = Depends(staff_ctx)):
 
 class DoctorIn(BaseModel):
     doctor_id: str
+    current_id: Optional[str] = None
 
 
 async def _current(cid, doctor_id):
@@ -201,6 +204,8 @@ async def next_patient(body: DoctorIn, ctx: dict = Depends(staff_ctx)):
     if ctx["clinic"].get("queue_paused"):
         raise HTTPException(409, "The queue is paused. Resume it to call the next patient.")
     cur = await _current(cid, body.doctor_id)
+    if "current_id" in body.model_fields_set and (cur or {}).get("id") != body.current_id:
+        raise HTTPException(409, "The queue just changed (maybe a double tap). The board has been refreshed; check before pressing again.")
     waiting = await db.appointments.find({"clinic_id": cid, "doctor_id": body.doctor_id, "date": today_ist(),
                                           "status": "checked_in"}, NO_ID).sort("queue_order", 1).to_list(1)
     if not cur and not waiting:

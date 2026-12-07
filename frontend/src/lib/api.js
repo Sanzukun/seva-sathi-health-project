@@ -34,16 +34,3 @@ export function usePolling(load, ms = 15000) {
     return () => clearInterval(id);
   }, [load, ms]);
 }
-
-const KEY = "cq_my_requests";
-export const myRequests = () => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) || "[]");
-  } catch {
-    return [];
-  }
-};
-export const rememberRequest = (r) => {
-  const list = [r, ...myRequests().filter((x) => x.token !== r.token)].slice(0, 10);
-  localStorage.setItem(KEY, JSON.stringify(list));
-};
