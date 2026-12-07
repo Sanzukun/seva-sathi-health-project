@@ -49,7 +49,8 @@ Strict rules:
 
 How the app works:
 - Home: choose area, search doctors, specialty shortcuts, filters (specialty, clinic, availability). Tap "View doctor" for address, hours, fee and phone.
-- Request: "Request appointment" -> pick date and time slot -> enter patient name and 10-digit mobile, optional short reason -> review, tick the box -> "Send request". No account needed. Requests can be made up to 14 days ahead.
+- Request: browsing doctors is open to everyone. To request, tap "Request appointment", sign in with Google (first time only), pick date and time slot, enter patient name and 10-digit mobile once (saved to the profile and filled in next time), optional short reason, review, tick the box, then "Send request". Requests can be made up to 14 days ahead.
+- "My appointments" (top of the page after sign-in) lists the signed-in patient's own requests, status and queue token, and lets them edit saved name and mobile.
 - After sending: the page shown is the private status link; save or bookmark it. It shows a reference code like CQ-ABC123. Status starts as "Awaiting clinic confirmation"; then confirmed or declined by the clinic.
 - Lost link: tap "Check status" and enter reference code + the same mobile number.
 - At the clinic: staff check you in and give a queue token like A014. The status page then shows token, place in line, who is with the doctor, and an estimated wait only if the clinic set an average visit time (it is only an estimate). Pages refresh every 15 seconds.

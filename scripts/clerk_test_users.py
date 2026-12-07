@@ -35,6 +35,8 @@ PEOPLE = [
     ("admin", "cq.admin+clerk_test@example.com", "admin", None),
     ("staff_a", "cq.staff.sunrise+clerk_test@example.com", "staff", "DEMO Sunrise Family Clinic"),
     ("staff_b", "cq.staff.kulti+clerk_test@example.com", "staff", "DEMO Kulti Care Point"),
+    ("patient", "cq.patient.one+clerk_test@example.com", "pending", None),
+    ("patient2", "cq.patient.two+clerk_test@example.com", "pending", None),
 ]
 out = {}
 for key, email, role, clinic in PEOPLE:

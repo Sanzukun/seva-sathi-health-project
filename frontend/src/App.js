@@ -1,6 +1,5 @@
 import "@/App.css";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { SignUp } from "@clerk/react";
 import { Toaster } from "@/components/ui/sonner";
 import ClerkAuthProvider from "@/components/auth/ClerkAuthProvider";
 import { LangProvider } from "@/lib/i18n";
@@ -13,7 +12,8 @@ import BookPage from "@/pages/BookPage";
 import StatusPage from "@/pages/StatusPage";
 import StatusLookup from "@/pages/StatusLookup";
 import Privacy from "@/pages/Privacy";
-import SignInPage from "@/pages/SignInPage";
+import SignInPage, { SignUpPage } from "@/pages/SignInPage";
+import MyAppointments from "@/pages/MyAppointments";
 import StaffDashboard from "@/pages/staff/StaffDashboard";
 import AdminPage from "@/pages/admin/AdminPage";
 
@@ -31,9 +31,10 @@ function App() {
               <Route path="/s/:token" element={<StatusPage />} />
               <Route path="/status" element={<StatusLookup />} />
               <Route path="/privacy" element={<Privacy />} />
+              <Route path="/my" element={<MyAppointments />} />
             </Route>
             <Route path="/sign-in/*" element={<SignInPage />} />
-            <Route path="/sign-up/*" element={<div className="flex min-h-screen items-center justify-center bg-cq-cream p-4"><SignUp routing="path" path="/sign-up" signInUrl="/sign-in" /></div>} />
+            <Route path="/sign-up/*" element={<SignUpPage />} />
             <Route element={<StaffLayout />}>
               <Route path="/staff" element={<StaffDashboard />} />
               <Route path="/admin" element={<AdminOnly><AdminPage /></AdminOnly>} />

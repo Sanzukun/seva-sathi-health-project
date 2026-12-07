@@ -45,8 +45,8 @@ export default function ClerkAuthProvider({ children }) {
       routerReplace={(to) => navigate(to, { replace: true })}
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
-      signInFallbackRedirectUrl="/staff"
-      signUpFallbackRedirectUrl="/staff"
+      signInFallbackRedirectUrl="/"
+      signUpFallbackRedirectUrl="/"
       afterSignOutUrl="/"
     >
       {children}

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Check } from "lucide-react";
-import { api, errMsg } from "@/lib/api";
+import { api, errMsg, safePath, useApi } from "@/lib/api";
+import { useAuth } from "@clerk/react";
 import { useT } from "@/lib/i18n";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { EmergencyBanner } from "@/components/cq/PublicLayout";
@@ -95,6 +96,22 @@ export default function BookPage() {
   const [agree, setAgree] = useState(false);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const { isLoaded, isSignedIn } = useAuth();
+  const call = useApi();
+  const [saveProfile, setSaveProfile] = useState(true);
+  const [hasProfile, setHasProfile] = useState(false);
+
+  useEffect(() => {
+    if (!isSignedIn) return;
+    call("get", "/patient/profile").then((r) => {
+      if (r.profile) {
+        setForm((f) => ({ ...f, name: r.profile.name, mobile: r.profile.mobile }));
+        setHasProfile(true);
+      } else if (r.suggested_name) {
+        setForm((f) => ({ ...f, name: f.name || r.suggested_name }));
+      }
+    }).catch(() => {});
+  }, [isSignedIn, call]);
 
   const loadInfo = useCallback(() => {
     api.get(`/public/doctors/${doctorId}`).then((r) => {
@@ -127,10 +144,10 @@ export default function BookPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const { data } = await api.post("/public/appointments", {
+      const data = await call("post", "/patient/appointments", { data: {
         doctor_id: doctorId, date, slot_time: slot, patient_name: form.name.trim(), mobile: mobileDigits,
-        reason: form.reason.trim() || null, client_key: clientKey.current,
-      });
+        reason: form.reason.trim() || null, client_key: clientKey.current, save_profile: saveProfile,
+      } });
       nav(`/s/${data.access_token}?new=1`, { replace: true });
     } catch (e) {
       const msg = errMsg(e);
@@ -158,6 +175,18 @@ export default function BookPage() {
       </header>
       <Steps step={step} />
 
+      {isLoaded && !isSignedIn && (
+        <section className="cq-rise space-y-3 rounded-3xl border-2 border-cq-ink bg-white p-5" data-testid="book-signin-gate">
+          <h2 className="text-lg font-bold">{t("signInToBook")}</h2>
+          <p className="text-sm text-cq-muted">{t("signInToBookNote")}</p>
+          <button data-testid="book-signin-button" onClick={() => nav(`/sign-in?redirect_url=${encodeURIComponent(safePath(window.location.pathname))}`)}
+            className="inline-flex h-14 w-full items-center justify-center rounded-2xl bg-cq-accent text-lg font-bold text-white hover:bg-cq-deep">
+            {t("signInGoogle")}
+          </button>
+        </section>
+      )}
+      {isSignedIn && (<>
+
       {step === 0 && (
         <section className="cq-rise space-y-5">
           <div className="space-y-2"><h2 className="text-base font-bold">{t("pickDate")}</h2><DatePicker days={info.days} value={date} onChange={(d) => { setDate(d); setSlot(""); }} /></div>
@@ -167,6 +196,7 @@ export default function BookPage() {
 
       {step === 1 && (
         <section className="cq-rise space-y-4">
+          {hasProfile && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900" data-testid="profile-prefilled">{t("prefilled")}</p>}
           <Field label={t("patientName")}>
             <input data-testid="patient-name-input" className={inputCls} value={form.name} maxLength={60} autoComplete="name" placeholder={t("namePh")} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </Field>
@@ -179,6 +209,10 @@ export default function BookPage() {
           <Field label={t("reason")} hint={t("reasonHint")}>
             <textarea data-testid="patient-reason-input" rows={2} maxLength={200} className="w-full rounded-xl border-2 border-cq-line bg-white p-4 text-base outline-none focus:border-cq-accent" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
           </Field>
+          <label className="flex items-center gap-3 text-sm">
+            <input type="checkbox" data-testid="save-profile-checkbox" checked={saveProfile} onChange={(e) => setSaveProfile(e.target.checked)} className="h-5 w-5 accent-[#C2410C]" />
+            {t("saveDetails")}
+          </label>
         </section>
       )}
 
@@ -204,8 +238,10 @@ export default function BookPage() {
       )}
 
       {error && <p data-testid="booking-error" role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">{error}</p>}
+      </>)}
       <EmergencyBanner />
 
+      {isSignedIn && (
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-cq-line bg-white/95 p-4 backdrop-blur">
         <div className="mx-auto flex max-w-5xl gap-3">
           {step > 0 && (
@@ -222,6 +258,7 @@ export default function BookPage() {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

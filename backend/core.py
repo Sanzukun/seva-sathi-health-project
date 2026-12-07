@@ -44,6 +44,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("clinic_id", ASCENDING), ("date", ASCENDING)], name="clinic_date"),
         IndexModel([("doctor_id", ASCENDING), ("date", ASCENDING), ("status", ASCENDING)], name="doctor_date_status"),
         IndexModel([("patient_mobile", ASCENDING), ("doctor_id", ASCENDING), ("date", ASCENDING)], name="dup_check"),
+        IndexModel([("user_id", ASCENDING), ("date", DESCENDING)], name="user_date"),
     ],
     "audit_events": [IndexModel([("appointment_id", ASCENDING)], name="appointment"),
                      IndexModel([("clinic_id", ASCENDING), ("at", DESCENDING)], name="clinic_at"),
@@ -52,6 +53,7 @@ INDEXES: dict[str, list[IndexModel]] = {
               IndexModel([("email", ASCENDING)], name="email")],
     "staff_invites": [IndexModel([("email", ASCENDING)], name="email", unique=True)],
     "specialties": [IndexModel([("name", ASCENDING)], name="name", unique=True)],
+    "patient_profiles": [IndexModel([("user_id", ASCENDING)], name="user_id", unique=True)],
     "help_messages": [IndexModel([("session_id", ASCENDING), ("at", ASCENDING)], name="session_at"),
                       IndexModel([("expires_at", ASCENDING)], name="ttl_24h", expireAfterSeconds=0)],
 }

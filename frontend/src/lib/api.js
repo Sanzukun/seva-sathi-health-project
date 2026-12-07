@@ -25,6 +25,8 @@ export function useApi() {
   );
 }
 
+export const safePath = (p) => (typeof p === "string" && p.startsWith("/") && !p.startsWith("//") ? p : "/");
+
 export function usePolling(load, ms = 15000) {
   useEffect(() => {
     load();

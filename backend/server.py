@@ -19,6 +19,7 @@ from core import client, db, ensure_indexes  # noqa: E402
 from roles import RETIRED_ROLES  # noqa: E402
 from routes_admin import router as admin_router  # noqa: E402
 from routes_help import router as help_router  # noqa: E402
+from routes_patient import router as patient_router  # noqa: E402
 from routes_public import router as public_router  # noqa: E402
 from routes_staff import router as staff_router  # noqa: E402
 from seed import ensure_seed  # noqa: E402
@@ -36,6 +37,7 @@ app.include_router(public_router)
 app.include_router(staff_router)
 app.include_router(admin_router)
 app.include_router(help_router)
+app.include_router(patient_router)
 
 app.add_middleware(
     CORSMiddleware,

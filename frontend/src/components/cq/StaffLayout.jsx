@@ -67,7 +67,7 @@ export default function StaffLayout() {
   return (
     <>
       <Show when="signed-in"><MeLoader /></Show>
-      <Show when="signed-out"><Navigate to="/sign-in" replace /></Show>
+      <Show when="signed-out"><Navigate to="/sign-in?redirect_url=/staff" replace /></Show>
     </>
   );
 }

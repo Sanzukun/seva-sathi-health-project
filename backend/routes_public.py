@@ -138,10 +138,12 @@ def _receipt(a: dict, duplicate=False) -> dict:
             "duplicate": duplicate}
 
 
-@router.post("/appointments")
-async def request_appointment(body: RequestIn):
+async def create_request(body: RequestIn, user_id: str) -> dict:
+    """Called only from the signed-in patient route."""
     existing = await db.appointments.find_one({"client_key": body.client_key}, NO_ID)
     if existing:
+        if existing.get("user_id") != user_id:
+            raise HTTPException(409, "Please reload the page and try again.")
         return _receipt(existing, duplicate=True)
     name = " ".join(body.patient_name.split())
     if len(name) < 2:
@@ -161,7 +163,7 @@ async def request_appointment(body: RequestIn):
         "id": new_id(), "ref_code": new_ref(), "access_token": new_access_token(), "client_key": body.client_key,
         "clinic_id": clinic["id"], "doctor_id": doctor["id"], "patient_name": name, "patient_mobile": mobile,
         "reason": (body.reason or "").strip()[:200] or None, "date": body.date, "slot_time": body.slot_time,
-        "kind": "request", "status": "awaiting", "token": None, "queue_order": None,
+        "kind": "request", "status": "awaiting", "token": None, "queue_order": None, "user_id": user_id,
         "created_at": ts, "updated_at": ts, "updated_by": PATIENT_ACTOR["label"],
         "is_demo": bool(doctor.get("is_demo") or clinic.get("is_demo")),
     }

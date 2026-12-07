@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Show, UserButton } from "@clerk/react";
 import { PhoneCall, Search, ShieldCheck } from "lucide-react";
 import { LANGS, useT } from "@/lib/i18n";
 import { telHref, isDemoPhone } from "@/lib/format";
@@ -66,6 +67,7 @@ export const CallClinicButton = ({ phone, className = "" }) => {
 
 export default function PublicLayout() {
   const { t } = useT();
+  const loc = useLocation();
   return (
     <div className="min-h-screen bg-cq-cream text-cq-ink">
       <header className="sticky top-0 z-30 border-b border-cq-line/70 bg-cq-cream/90 backdrop-blur-md">
@@ -76,6 +78,13 @@ export default function PublicLayout() {
               <Search className="h-4 w-4" /> {t("checkStatus")}
             </NavLink>
             <LangSwitch />
+            <Show when="signed-out">
+              <Link to={`/sign-in?redirect_url=${encodeURIComponent(loc.pathname)}`} data-testid="nav-sign-in" className="rounded-full bg-cq-ink px-3 py-1.5 text-sm font-semibold text-white hover:bg-cq-accent">{t("signIn")}</Link>
+            </Show>
+            <Show when="signed-in">
+              <NavLink to="/my" data-testid="nav-my-appointments" className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-cq-sand">{t("myApptsShort")}</NavLink>
+              <span data-testid="patient-user-menu"><UserButton /></span>
+            </Show>
           </div>
         </div>
       </header>
