@@ -105,7 +105,7 @@ export default function BookPage() {
     if (!isSignedIn) return;
     call("get", "/patient/profile").then((r) => {
       if (r.profile) {
-        setForm((f) => ({ ...f, name: r.profile.name, mobile: r.profile.mobile }));
+        setForm((f) => ({ ...f, name: f.name || r.profile.name, mobile: f.mobile || r.profile.mobile }));
         setHasProfile(true);
       } else if (r.suggested_name) {
         setForm((f) => ({ ...f, name: f.name || r.suggested_name }));

@@ -98,10 +98,11 @@ def _limit(request: Request):
 async def help_chat(body: HelpIn, request: Request):
     _limit(request)
     sid = body.session_id
-    count = await db.help_messages.count_documents({"session_id": sid, "role": "user"})
+    live = {"session_id": sid, "expires_at": {"$gt": datetime.now(timezone.utc)}}
+    count = await db.help_messages.count_documents({**live, "role": "user"})
     if count >= SESSION_LIMIT:
         raise HTTPException(429, "This help chat has reached its limit. Please refresh the page to start a new one.")
-    history = await db.help_messages.find({"session_id": sid}, NO_ID).sort("at", -1).to_list(8)
+    history = await db.help_messages.find(live, NO_ID).sort("at", -1).to_list(8)
     transcript = "\n".join(f"{'User' if m['role'] == 'user' else 'Assistant'}: {m['text']}" for m in reversed(history))
     lang = LANG_NAME.get(body.lang or "en", "English")
     system = (f"{RULES}\n\nToday's date (Asia/Kolkata): {today_ist()}.\nAlways reply in {lang} (the language the user "

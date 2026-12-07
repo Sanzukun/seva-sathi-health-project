@@ -171,7 +171,7 @@ async def create_request(body: RequestIn, user_id: str) -> dict:
         await db.appointments.insert_one(a)
     except DuplicateKeyError:
         again = await db.appointments.find_one({"client_key": body.client_key}, NO_ID)
-        if again:
+        if again and again.get("user_id") == user_id:
             return _receipt(again, duplicate=True)
         raise HTTPException(409, "Please try submitting again.")
     await audit(clinic["id"], "requested", PATIENT_ACTOR, appt=a, to_status="awaiting")

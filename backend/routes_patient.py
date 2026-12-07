@@ -50,7 +50,7 @@ class PatientRequestIn(RequestIn):
 @router.post("/appointments")
 async def request_appointment(body: PatientRequestIn, member: dict = Depends(current_member)):
     receipt = await create_request(body, member["user_id"])
-    if body.save_profile or not await _profile(member["user_id"]):
+    if body.save_profile:
         await _save_profile(member["user_id"], body.patient_name, body.mobile)
     return receipt
 
