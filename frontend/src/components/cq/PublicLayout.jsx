@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { PhoneCall, Search, ShieldCheck } from "lucide-react";
 import { LANGS, useT } from "@/lib/i18n";
 import { telHref, isDemoPhone } from "@/lib/format";
+import HelpChat from "@/components/cq/HelpChat";
 
 const LOGO_URL = "https://customer-assets-gfyr7b9c.emergentagent.net/job_carequeue-asansol--97kb3wni/artifacts/5e3e0582e34c18b0_ChatGPT%20Image%20Dec%207%2C%202026%2C%2011_22_35%20AM.png";
 
@@ -93,6 +94,7 @@ export default function PublicLayout() {
           </div>
         </div>
       </footer>
+      <HelpChat />
     </div>
   );
 }

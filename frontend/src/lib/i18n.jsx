@@ -118,6 +118,11 @@ const en = {
   backHome: "Back to doctors",
   schedule: "Consultation days & time",
   bookAtClinic: "Book at the clinic",
+  helpBtn: "Help",
+  helpTitle: "Sehat Sathi help",
+  helpNote: "AI assistant (ChatGPT) for questions about using the app, bookings, status links, timings and clinic contacts. It does not give medical advice and can make mistakes.",
+  helpHint: "Ask things like “How do I check my status?” or “When does Dr. K. Pushpal sit?”",
+  helpPh: "Type your question",
   noOnline: "Online slot times are not set for this doctor yet. Please visit or contact the clinic to book.",
 };
 
@@ -239,6 +244,11 @@ const bn = {
   backHome: "ডাক্তারদের তালিকায় ফিরুন",
   schedule: "দেখানোর দিন ও সময়",
   bookAtClinic: "ক্লিনিকে বুক করুন",
+  helpBtn: "সাহায্য",
+  helpTitle: "Sehat Sathi সাহায্য",
+  helpNote: "AI সহকারী (ChatGPT): অ্যাপ ব্যবহার, বুকিং, স্ট্যাটাস লিঙ্ক, সময় ও ক্লিনিকের যোগাযোগ নিয়ে প্রশ্নের উত্তর দেয়। এটি চিকিৎসা পরামর্শ দেয় না এবং ভুল করতে পারে।",
+  helpHint: "যেমন: “আমার স্ট্যাটাস কীভাবে দেখব?”",
+  helpPh: "আপনার প্রশ্ন লিখুন",
   noOnline: "এই ডাক্তারের অনলাইন সময় এখনও ঠিক হয়নি। বুক করতে ক্লিনিকে যান বা যোগাযোগ করুন।",
 };
 
@@ -360,6 +370,11 @@ const hi = {
   backHome: "डॉक्टरों की सूची पर लौटें",
   schedule: "परामर्श के दिन और समय",
   bookAtClinic: "क्लिनिक पर बुक करें",
+  helpBtn: "मदद",
+  helpTitle: "Sehat Sathi मदद",
+  helpNote: "AI सहायक (ChatGPT): ऐप के इस्तेमाल, बुकिंग, स्टेटस लिंक, समय और क्लिनिक संपर्क के सवालों के जवाब देता है। यह चिकित्सा सलाह नहीं देता और गलती कर सकता है।",
+  helpHint: "जैसे: “मैं अपनी स्थिति कैसे देखूँ?”",
+  helpPh: "अपना सवाल लिखें",
   noOnline: "इस डॉक्टर के ऑनलाइन समय अभी तय नहीं हैं। बुक करने के लिए क्लिनिक आएँ या संपर्क करें।",
 };
 

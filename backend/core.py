@@ -52,6 +52,7 @@ INDEXES: dict[str, list[IndexModel]] = {
               IndexModel([("email", ASCENDING)], name="email")],
     "staff_invites": [IndexModel([("email", ASCENDING)], name="email", unique=True)],
     "specialties": [IndexModel([("name", ASCENDING)], name="name", unique=True)],
+    "help_messages": [IndexModel([("session_id", ASCENDING), ("at", ASCENDING)], name="session_at")],
 }
 
 
