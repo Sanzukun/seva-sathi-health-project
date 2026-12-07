@@ -11,7 +11,7 @@ export default function SignInPage() {
           <h1 className="text-4xl font-extrabold leading-tight">Clinic staff sign-in</h1>
           <p className="text-white/70">Manage requests, check-ins, walk-ins and today's queue for your clinic.</p>
         </div>
-        <p className="text-sm text-white/50">Access is given by the CareQueue admin.</p>
+        <p className="text-sm text-white/50">Access is given by the Sehat Sathi admin.</p>
       </aside>
       <div className="flex flex-1 flex-col items-center justify-center gap-5 px-4 py-10">
         <div className="lg:hidden"><BrandMark /></div>

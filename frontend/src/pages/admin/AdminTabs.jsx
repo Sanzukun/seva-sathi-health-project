@@ -115,7 +115,7 @@ export function DemoTab({ call }) {
   return (
     <section className="space-y-4 rounded-3xl border-2 border-dashed border-cq-accent bg-white p-5" data-testid="demo-panel">
       <h3 className="text-lg font-bold">DEMO data</h3>
-      <p className="text-sm text-cq-muted">Sample clinics and doctors are fictional, with placeholder addresses and 00000 phone numbers. Remove them before real patients use CareQueue. Real clinics you add are never touched.</p>
+      <p className="text-sm text-cq-muted">Sample clinics and doctors are fictional, with placeholder addresses and 00000 phone numbers. Remove them before real patients use Sehat Sathi. Real clinics you add are never touched.</p>
       <p className="text-sm font-semibold" data-testid="demo-counts">{counts.clinics} clinics · {counts.doctors} doctors · {counts.appointments} appointments</p>
       <div className="flex flex-wrap gap-2">
         <AlertDialog>

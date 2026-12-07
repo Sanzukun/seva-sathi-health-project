@@ -18,7 +18,7 @@ function PendingAccess({ me }) {
       <h1 className="text-2xl font-extrabold">Waiting for clinic access</h1>
       <p className="text-sm text-cq-muted">
         You are signed in as <span className="font-semibold text-cq-ink">{me.email || "this account"}</span>, but no clinic is linked to it yet.
-        Ask the CareQueue admin to add this email under Admin → Staff access. Then refresh this page.
+        Ask the Sehat Sathi admin to add this email under Admin → Staff access. Then refresh this page.
       </p>
     </div>
   );

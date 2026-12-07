@@ -89,7 +89,7 @@ async def staff_ctx(clinic_id: Optional[str] = Query(None), member: dict = Depen
             raise HTTPException(403, "You can only access your own clinic.")
         cid = member["clinic_id"]
     else:
-        raise HTTPException(403, "Your account does not have clinic access yet. Ask the CareQueue admin to add you.")
+        raise HTTPException(403, "Your account does not have clinic access yet. Ask the Sehat Sathi admin to add you.")
     clinic = await db.clinics.find_one({"id": cid}, NO_ID)
     if not clinic:
         raise HTTPException(404, "Clinic not found")

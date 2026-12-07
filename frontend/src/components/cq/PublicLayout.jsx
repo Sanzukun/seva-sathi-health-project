@@ -3,10 +3,12 @@ import { PhoneCall, Search, ShieldCheck } from "lucide-react";
 import { LANGS, useT } from "@/lib/i18n";
 import { telHref, isDemoPhone } from "@/lib/format";
 
+const LOGO_URL = "https://customer-assets-gfyr7b9c.emergentagent.net/job_carequeue-asansol--97kb3wni/artifacts/5e3e0582e34c18b0_ChatGPT%20Image%20Dec%207%2C%202026%2C%2011_22_35%20AM.png";
+
 export const BrandMark = () => (
   <Link to="/" data-testid="brand-home-link" className="flex items-center gap-2 font-extrabold text-cq-ink">
-    <span className="grid h-9 w-9 place-items-center rounded-xl bg-cq-accent text-white text-lg leading-none">Q</span>
-    <span className="text-lg tracking-tight">CareQueue</span>
+    <img src={LOGO_URL} alt="" width="36" height="36" className="h-9 w-9 rounded-xl bg-white object-contain" />
+    <span className="text-lg tracking-tight">Sehat Sathi</span>
   </Link>
 );
 
