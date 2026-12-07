@@ -50,6 +50,7 @@ function ClinicForm({ value, onSave, onClose }) {
         <div className="space-y-3">
           <F label="Clinic name"><input data-testid="clinic-name-input" className={inputCls} value={f.name} onChange={set("name")} /></F>
           <F label="Area"><Pick testid="clinic-area-select" value={f.area} onChange={set("area")} options={AREAS.map((a) => [a, a])} placeholder="Choose area" /></F>
+          <F label="Branch / locality (optional)" hint="Shown to patients next to the area, e.g. Kulti Sec."><input data-testid="clinic-branch-input" className={inputCls} value={f.branch || ""} onChange={set("branch")} /></F>
           <F label="Full address"><textarea data-testid="clinic-address-input" rows={2} className={`${inputCls} h-auto py-2`} value={f.address} onChange={set("address")} /></F>
           <F label="Contact phone" hint="Shown to patients with a Call clinic button."><input data-testid="clinic-phone-input" className={inputCls} value={f.phone || ""} onChange={set("phone")} /></F>
           <F label="Token letter" hint="Queue tokens look like A014."><input data-testid="clinic-prefix-input" maxLength={1} className={`${inputCls} w-20 uppercase`} value={f.token_prefix} onChange={(e) => setF({ ...f, token_prefix: e.target.value.toUpperCase() })} /></F>
@@ -67,7 +68,7 @@ export function ClinicsTab({ call }) {
   const [list, load] = useList(call, "/admin/clinics");
   const [edit, setEdit] = useState(null);
   const save = async (f) => {
-    const body = { name: f.name, area: f.area, address: f.address, phone: f.phone || null, token_prefix: f.token_prefix || "A", active: f.active };
+    const body = { name: f.name, area: f.area, branch: f.branch?.trim() || null, address: f.address, phone: f.phone || null, token_prefix: f.token_prefix || "A", active: f.active };
     try {
       await (f.id ? call("put", `/admin/clinics/${f.id}`, { data: body }) : call("post", "/admin/clinics", { data: body }));
       toast.success("Clinic saved");
@@ -84,7 +85,7 @@ export function ClinicsTab({ call }) {
         {list.map((c) => (
           <article key={c.id} data-testid={`admin-clinic-${c.id}`} className="space-y-2 rounded-2xl border border-cq-line bg-white p-4">
             <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold">{c.name}</h3><DemoBadge show={c.is_demo} /><ActiveBadge active={c.active} /></div>
-            <p className="text-sm text-cq-muted">{c.area} · token {c.token_prefix || "A"} · {c.doctor_count} doctors</p>
+            <p className="text-sm text-cq-muted">{c.branch ? `${c.branch} · ` : ""}{c.area} · token {c.token_prefix || "A"} · {c.doctor_count} doctors</p>
             <p className="text-sm">{c.address}</p>
             <p className="text-sm">{c.phone || "No phone"}</p>
             <ActBtn data-testid={`edit-clinic-${c.id}`} onClick={() => setEdit(c)}>Edit</ActBtn>
@@ -138,13 +139,22 @@ function DoctorForm({ value, clinics, specialties, onSave, onClose }) {
           <F label="Doctor name"><input data-testid="doctor-name-input" className={inputCls} value={f.name} onChange={set("name")} /></F>
           <F label="Specialty"><Pick testid="doctor-specialty-select" value={f.specialty} onChange={set("specialty")} options={specialties.filter((s) => s.active || s.name === f.specialty).map((s) => [s.name, s.name])} placeholder="Choose specialty" /></F>
           <F label="Qualification (optional)"><input data-testid="doctor-qualification-input" className={inputCls} value={f.qualification || ""} onChange={set("qualification")} /></F>
+          <F label="Photo link (optional)" hint="Paste an https:// image link to replace the photo.">
+            <div className="flex items-center gap-3">
+              {f.photo_url && <img src={f.photo_url} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover object-top" />}
+              <input data-testid="doctor-photo-input" className={inputCls} value={f.photo_url || ""} onChange={set("photo_url")} placeholder="https://…" />
+            </div>
+          </F>
+          <F label="Schedule shown to patients (optional)" hint="e.g. 'Every Saturday · 6:00 PM'. If set, patients see this instead of the hours list.">
+            <input data-testid="doctor-schedule-input" className={inputCls} maxLength={200} value={f.schedule_note || ""} onChange={set("schedule_note")} />
+          </F>
           <div className="grid grid-cols-2 gap-3">
             <F label="Fee (₹)"><input type="number" min={0} data-testid="doctor-fee-input" className={inputCls} value={f.fee ?? ""} onChange={set("fee")} /></F>
             <F label="Slot length"><Pick testid="doctor-slot-select" value={String(f.slot_minutes)} onChange={(v) => setF({ ...f, slot_minutes: Number(v) })} options={["10", "15", "20", "30"].map((v) => [v, `${v} min`])} /></F>
             <F label="Patients per slot"><input type="number" min={1} max={50} data-testid="doctor-capacity-input" className={inputCls} value={f.slot_capacity} onChange={set("slot_capacity")} /></F>
             <F label="Avg. visit (min)" hint="Leave empty to hide wait estimates."><input type="number" min={1} max={120} data-testid="doctor-avg-input" className={inputCls} value={f.avg_consult_minutes ?? ""} onChange={set("avg_consult_minutes")} /></F>
           </div>
-          <F label="Operating hours"><HoursEditor hours={f.hours} onChange={(hours) => setF({ ...f, hours })} /></F>
+          <F label="Bookable hours" hint="Online requests open only when hours are set. Leave empty if exact times aren't confirmed."><HoursEditor hours={f.hours} onChange={(hours) => setF({ ...f, hours })} /></F>
           <label className="flex items-center justify-between rounded-xl bg-cq-cream p-3 text-sm font-semibold">
             Active (accepting requests) <Switch data-testid="doctor-active-switch" checked={f.active} onCheckedChange={set("active")} />
           </label>
@@ -165,7 +175,7 @@ export function DoctorsTab({ call }) {
   const save = async (f) => {
     const num = (v) => (v === "" || v == null ? null : Number(v));
     const body = { clinic_id: f.clinic_id, name: f.name, specialty: f.specialty, qualification: f.qualification || null, fee: num(f.fee),
-      hours: f.hours, slot_minutes: Number(f.slot_minutes), slot_capacity: Number(f.slot_capacity), avg_consult_minutes: num(f.avg_consult_minutes), active: f.active };
+      hours: f.hours, slot_minutes: Number(f.slot_minutes), slot_capacity: Number(f.slot_capacity), avg_consult_minutes: num(f.avg_consult_minutes), photo_url: f.photo_url?.trim() || null, schedule_note: f.schedule_note?.trim() || null, active: f.active };
     try {
       await (f.id ? call("put", `/admin/doctors/${f.id}`, { data: body }) : call("post", "/admin/doctors", { data: body }));
       toast.success("Doctor saved");
@@ -187,10 +197,11 @@ export function DoctorsTab({ call }) {
       <div className="grid gap-3 md:grid-cols-2">
         {shown.map((d) => (
           <article key={d.id} data-testid={`admin-doctor-${d.id}`} className="space-y-1.5 rounded-2xl border border-cq-line bg-white p-4">
-            <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold">{d.name}</h3><DemoBadge show={d.is_demo} /><ActiveBadge active={d.active} /></div>
+            <div className="flex flex-wrap items-center gap-2">{d.photo_url && <img src={d.photo_url} alt="" className="h-10 w-10 rounded-lg object-cover object-top" />}<h3 className="font-bold">{d.name}</h3><DemoBadge show={d.is_demo} /><ActiveBadge active={d.active} /></div>
             <p className="text-sm text-cq-accent">{d.specialty} · {d.fee != null ? `₹${d.fee}` : "fee not set"}</p>
             <p className="text-sm text-cq-muted">{cname(d.clinic_id)}</p>
-            <p className="text-xs text-cq-muted">{d.hours.map((h) => `${fmtDays(h.days)} ${fmtTime(h.start)}–${fmtTime(h.end)}`).join(" · ") || "No hours set"}</p>
+            {d.schedule_note && <p className="text-xs font-semibold">{d.schedule_note}</p>}
+            <p className="text-xs text-cq-muted">{d.hours.map((h) => `${fmtDays(h.days)} ${fmtTime(h.start)}–${fmtTime(h.end)}`).join(" · ") || "No bookable hours set"}</p>
             <p className="text-xs text-cq-muted">{d.slot_minutes}-min slots · {d.slot_capacity} per slot · avg visit {d.avg_consult_minutes ? `${d.avg_consult_minutes} min` : "not set"}</p>
             <ActBtn data-testid={`edit-doctor-${d.id}`} onClick={() => setEdit({ ...d })}>Edit</ActBtn>
           </article>

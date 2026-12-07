@@ -116,6 +116,9 @@ const en = {
   pv_6: "Sehat Sathi is a pilot service and is not for emergencies. In an emergency call 112 or go to the nearest emergency department.",
   pv_7: "Notifications are in-app only. We do not send SMS or WhatsApp messages.",
   backHome: "Back to doctors",
+  schedule: "Consultation days & time",
+  bookAtClinic: "Book at the clinic",
+  noOnline: "Online slot times are not set for this doctor yet. Please visit or contact the clinic to book.",
 };
 
 const bn = {
@@ -234,6 +237,9 @@ const bn = {
   pv_6: "Sehat Sathi একটি পাইলট পরিষেবা, জরুরি অবস্থার জন্য নয়। জরুরি হলে ১১২-তে ফোন করুন বা নিকটতম ইমার্জেন্সিতে যান।",
   pv_7: "বিজ্ঞপ্তি শুধু অ্যাপের ভেতরে। আমরা SMS বা WhatsApp পাঠাই না।",
   backHome: "ডাক্তারদের তালিকায় ফিরুন",
+  schedule: "দেখানোর দিন ও সময়",
+  bookAtClinic: "ক্লিনিকে বুক করুন",
+  noOnline: "এই ডাক্তারের অনলাইন সময় এখনও ঠিক হয়নি। বুক করতে ক্লিনিকে যান বা যোগাযোগ করুন।",
 };
 
 const hi = {
@@ -352,6 +358,9 @@ const hi = {
   pv_6: "Sehat Sathi एक पायलट सेवा है, आपात स्थिति के लिए नहीं। आपात स्थिति में 112 पर कॉल करें या नज़दीकी इमरजेंसी में जाएँ।",
   pv_7: "सूचनाएँ केवल ऐप में हैं। हम SMS या WhatsApp संदेश नहीं भेजते।",
   backHome: "डॉक्टरों की सूची पर लौटें",
+  schedule: "परामर्श के दिन और समय",
+  bookAtClinic: "क्लिनिक पर बुक करें",
+  noOnline: "इस डॉक्टर के ऑनलाइन समय अभी तय नहीं हैं। बुक करने के लिए क्लिनिक आएँ या संपर्क करें।",
 };
 
 const STR = { en, bn, hi };

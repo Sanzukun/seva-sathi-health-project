@@ -16,12 +16,12 @@ _lookup_hits: dict[str, list[float]] = {}
 
 
 def public_clinic(c: dict) -> dict:
-    return {k: c.get(k) for k in ("id", "name", "area", "address", "phone", "is_demo", "active")}
+    return {k: c.get(k) for k in ("id", "name", "area", "branch", "address", "phone", "is_demo", "active")}
 
 
 def public_doctor(d: dict) -> dict:
     return {k: d.get(k) for k in ("id", "clinic_id", "name", "specialty", "qualification", "fee", "hours",
-                                  "slot_minutes", "avg_consult_minutes", "is_demo")}
+                                  "slot_minutes", "avg_consult_minutes", "photo_url", "schedule_note", "is_demo")}
 
 
 async def _active_clinics(area: Optional[str] = None) -> dict:
@@ -72,7 +72,7 @@ async def list_doctors(area: Optional[str] = None, specialty: Optional[str] = No
         if available == "week" and not n:
             continue
         c = clinics[d["clinic_id"]]
-        items.append({**public_doctor(d), "clinic": {"id": c["id"], "name": c["name"], "area": c["area"]},
+        items.append({**public_doctor(d), "clinic": {"id": c["id"], "name": c["name"], "area": c["area"], "branch": c.get("branch")},
                       "next_slot": n})
     items.sort(key=lambda x: (x["next_slot"] is None, (x["next_slot"] or {}).get("date", ""),
                               (x["next_slot"] or {}).get("time", ""), x["name"]))

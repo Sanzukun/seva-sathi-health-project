@@ -4,7 +4,10 @@ import { useT } from "@/lib/i18n";
 import { fmtTime, relDay } from "@/lib/format";
 import { DemoBadge } from "@/components/cq/PublicLayout";
 
-export const Initials = ({ name, size = "h-12 w-12 text-base" }) => {
+export const Initials = ({ name, photo, size = "h-12 w-12 text-base" }) => {
+  if (photo) {
+    return <img src={photo} alt={name} loading="lazy" className={`shrink-0 rounded-2xl bg-cq-sand object-cover object-top ${size}`} />;
+  }
   const parts = (name || "").replace(/^Dr\.?\s*/i, "").replace(/\(DEMO\)/, "").trim().split(/\s+/);
   const ini = (parts[0]?.[0] || "") + (parts[1]?.[0] || "");
   return (
@@ -33,24 +36,34 @@ export default function DoctorCard({ d, today, index = 0 }) {
       style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
     >
       <div className="flex items-start gap-3">
-        <Initials name={d.name} />
+        <Initials name={d.name} photo={d.photo_url} size={d.photo_url ? "h-20 w-20" : "h-12 w-12 text-base"} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-bold leading-snug">{d.name}</h3>
             <DemoBadge show={d.is_demo} testid={`doctor-demo-${d.id}`} />
           </div>
           <p className="text-sm font-medium text-cq-accent">{d.specialty}</p>
-          <p className="mt-1 flex items-center gap-1 text-sm text-cq-muted">
-            <MapPin className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{d.clinic?.name} · {d.clinic?.area}</span>
+          <p className="mt-1 flex items-start gap-1 text-sm text-cq-muted">
+            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>
+              <span className="block">{d.clinic?.name}</span>
+              <span className="font-semibold text-cq-ink" data-testid={`doctor-location-${d.id}`}>{d.clinic?.branch ? `${d.clinic.branch} · ${d.clinic.area}` : d.clinic?.area}</span>
+            </span>
           </p>
         </div>
       </div>
+      {d.schedule_note && (
+        <p data-testid={`doctor-schedule-${d.id}`} className="rounded-2xl border border-cq-line px-4 py-2.5 text-sm">
+          <span className="block text-xs text-cq-muted">{t("schedule")}</span>
+          <span className="font-semibold">{d.schedule_note}</span>
+        </p>
+      )}
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-cq-cream px-4 py-3 text-sm">
         <span className="flex items-center gap-2">
           <CalendarClock className="h-4 w-4 text-cq-muted" />
           <span>
             <span className="block text-xs text-cq-muted">{t("nextSlot")}</span>
-            <NextSlot slot={d.next_slot} today={today} />
+            {d.hours?.length ? <NextSlot slot={d.next_slot} today={today} /> : <span className="font-semibold text-cq-muted">{t("bookAtClinic")}</span>}
           </span>
         </span>
         <span className="text-right">

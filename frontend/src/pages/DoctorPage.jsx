@@ -32,7 +32,7 @@ export const ClinicInfo = ({ clinic, showLink = true }) => {
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-base font-bold md:text-lg">{clinic.name}</h2>
         <DemoBadge show={clinic.is_demo} testid="clinic-demo-badge" />
-        <span className="rounded-full bg-cq-sand px-2.5 py-0.5 text-xs font-semibold">{clinic.area}</span>
+        <span className="rounded-full bg-cq-sand px-2.5 py-0.5 text-xs font-semibold" data-testid="clinic-location">{clinic.branch ? `${clinic.branch} · ${clinic.area}` : clinic.area}</span>
       </div>
       <p className="flex gap-2 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cq-muted" /> <span data-testid="clinic-address">{clinic.address}</span></p>
       <p className="flex gap-2 text-sm"><Phone className="mt-0.5 h-4 w-4 shrink-0 text-cq-muted" /> <span data-testid="clinic-phone">{clinic.phone || t("noPhone")}</span></p>
@@ -67,13 +67,14 @@ export default function DoctorPage() {
       <BackLink to="/" />
       <section className="cq-rise space-y-4 rounded-3xl border border-cq-line bg-white p-5" data-testid="doctor-profile">
         <div className="flex items-start gap-4">
-          <Initials name={doctor.name} size="h-16 w-16 text-xl" />
+          <Initials name={doctor.name} photo={doctor.photo_url} size={doctor.photo_url ? "h-36 w-28 sm:h-44 sm:w-36" : "h-16 w-16 text-xl"} />
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl" data-testid="doctor-name">{doctor.name}</h1>
               <DemoBadge show={doctor.is_demo} />
             </div>
             <p className="font-semibold text-cq-accent">{doctor.specialty}</p>
+            <p className="flex items-center gap-1 text-sm font-semibold" data-testid="doctor-location"><MapPin className="h-3.5 w-3.5" />{clinic.branch ? `${clinic.branch} · ${clinic.area}` : clinic.area}</p>
             {doctor.qualification && <p className="text-sm text-cq-muted">{doctor.qualification}</p>}
           </div>
         </div>
@@ -85,22 +86,29 @@ export default function DoctorPage() {
           </div>
           <div className="rounded-2xl bg-cq-cream p-4">
             <p className="text-xs text-cq-muted">{t("nextSlot")}</p>
-            <p className="text-sm"><NextSlot slot={next_slot} today={today} /></p>
+            <p className="text-sm">{doctor.hours?.length ? <NextSlot slot={next_slot} today={today} /> : <span className="font-semibold text-cq-muted">{t("bookAtClinic")}</span>}</p>
           </div>
         </div>
         <div>
           <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-cq-muted"><Clock className="h-3.5 w-3.5" /> {t("hours")}</p>
-          <HoursList hours={doctor.hours} />
+          {doctor.schedule_note && <p className="mb-1 text-base font-bold" data-testid="doctor-schedule-note">{doctor.schedule_note}</p>}
+          {!doctor.schedule_note && <HoursList hours={doctor.hours} />}
         </div>
       </section>
       <ClinicInfo clinic={clinic} />
       <EmergencyBanner />
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-cq-line bg-white/95 p-4 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-col gap-1">
-          <Link to={`/book/${doctor.id}`} data-testid="request-appointment-button" className="inline-flex h-14 items-center justify-center rounded-2xl bg-cq-accent text-lg font-bold text-white transition-colors hover:bg-cq-deep">
-            {t("requestAppt")}
-          </Link>
-          <p className="text-center text-xs text-cq-muted">{t("requestNote")}</p>
+          {doctor.hours?.length ? (
+            <>
+              <Link to={`/book/${doctor.id}`} data-testid="request-appointment-button" className="inline-flex h-14 items-center justify-center rounded-2xl bg-cq-accent text-lg font-bold text-white transition-colors hover:bg-cq-deep">
+                {t("requestAppt")}
+              </Link>
+              <p className="text-center text-xs text-cq-muted">{t("requestNote")}</p>
+            </>
+          ) : (
+            <p data-testid="no-online-requests" className="rounded-2xl bg-cq-sand p-3 text-center text-sm font-semibold">{t("noOnline")}</p>
+          )}
         </div>
       </div>
     </div>

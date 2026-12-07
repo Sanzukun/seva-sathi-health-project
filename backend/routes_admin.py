@@ -36,6 +36,7 @@ class ClinicIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     area: str
     address: str = Field(min_length=5, max_length=300)
+    branch: Optional[str] = Field(None, max_length=60)
     phone: Optional[str] = Field(None, max_length=20)
     token_prefix: str = Field("A", pattern=r"^[A-Z]$")
     active: bool = True
@@ -83,6 +84,8 @@ class DoctorIn(BaseModel):
     slot_minutes: int = Field(15, ge=5, le=120)
     slot_capacity: int = Field(1, ge=1, le=50)
     avg_consult_minutes: Optional[int] = Field(None, ge=1, le=120)
+    photo_url: Optional[str] = Field(None, max_length=500, pattern=r"^https://\S+$")
+    schedule_note: Optional[str] = Field(None, max_length=200)
     active: bool = True
 
     @field_validator("hours")
