@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/react";
 import { CheckCircle2, Copy, PauseCircle, RefreshCw } from "lucide-react";
@@ -54,9 +54,14 @@ export default function StatusPage() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [needSignIn, setNeedSignIn] = useState(false);
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, userId } = useAuth();
   const call = useApi();
   const nav = useNavigate();
+
+  useEffect(() => {
+    setS(null);
+    setError(null);
+  }, [userId, token]);
 
   const load = useCallback(async () => {
     if (!isLoaded) return;
@@ -71,6 +76,7 @@ export default function StatusPage() {
         setS(null);
         setNeedSignIn(true);
       } else {
+        setNeedSignIn(false);
         if ([401, 403, 404].includes(e?.response?.status)) setS(null);
         setError(errMsg(e));
       }

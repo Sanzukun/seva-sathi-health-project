@@ -110,7 +110,7 @@ export default function BookPage() {
       } else if (r.suggested_name) {
         setForm((f) => ({ ...f, name: f.name || r.suggested_name }));
       }
-    }).catch(() => {});
+    }).catch((e) => setError(errMsg(e)));
   }, [isSignedIn, call]);
 
   const loadInfo = useCallback(() => {

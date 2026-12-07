@@ -53,7 +53,10 @@ async def current_member(user: dict = Depends(require_user)) -> dict:
     uid = user["user_id"]
     member = await db.users.find_one({"user_id": uid}, NO_ID)
     if member is None or not member.get("role"):
-        emails, name = await run_in_threadpool(_clerk_profile, uid)
+        try:
+            emails, name = await run_in_threadpool(_clerk_profile, uid)
+        except requests.RequestException:
+            raise HTTPException(503, "We couldn't finish setting up your account. Please try again in a minute.")
         role = "admin" if any(e in _admin_emails() for e in emails) else DEFAULT_ROLE
         fields = {"email": emails[0] if emails else None, "name": name, "clinic_id": None}
         await db.users.update_one({"user_id": uid, "role": {"$in": [None, ""]}}, {"$set": {"role": role, **fields}})

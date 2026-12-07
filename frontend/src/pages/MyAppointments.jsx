@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Show } from "@clerk/react";
 import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
@@ -72,15 +72,20 @@ function MyList() {
   const call = useApi();
   const [list, setList] = useState(null);
   const [at, setAt] = useState(null);
+  const nav = useNavigate();
   const load = useCallback(async () => {
     try {
       const r = await call("get", "/patient/appointments");
       setList(r.appointments);
       setAt(new Date().toISOString());
     } catch (e) {
+      if (e?.response?.status === 401) {
+        setList(null);
+        return nav("/sign-in?redirect_url=/my", { replace: true });
+      }
       toast.error(errMsg(e));
     }
-  }, [call]);
+  }, [call, nav]);
   usePolling(load, 15000);
   return (
     <div className="space-y-5" data-testid="my-appointments-page">
